@@ -19,8 +19,8 @@ session = cnx.session()
 my_dataframe = session.table("smoothies.public.fruit_options").select(col('fruit_name'),col('search_on'))
 
 pd_df = my_dataframe.to_pandas()
-st.dataframe(data = pd_df, use_container_width = True)
-st.stop()
+#st.dataframe(data = pd_df, use_container_width = True)
+#st.stop()
 
 ingredient_list = st.multiselect('Choose up to 5 ingridients', my_dataframe, max_selections= 5)
 
@@ -29,8 +29,10 @@ if ingredient_list:
 
     for ingredient in ingredient_list:
         ingredients_string += ingredient + ' '
+        search_on=pd_df.loc[pd_df['FRUIT_NAME'] == fruit_chosen, 'SEARCH_ON'].iloc[0]
+        st.write('The search value for ', fruit_chosen,' is ', search_on, '.')
         st.subheader(ingredient + ' Nutrition Information')
-        smoothiefroot_response = requests.get("https://my.smoothiefroot.com/api/fruit/" + ingredient)  
+        smoothiefroot_response = requests.get("https://my.smoothiefroot.com/api/fruit/" + {search_on})  
         sf_df = st.dataframe(data = smoothiefroot_response.json(), use_container_width = True)
 
     #st.write(ingredients_string)
